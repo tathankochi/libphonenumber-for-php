@@ -711,9 +711,10 @@ class AsYouTypeFormatter
      */
     private function normalizeAndAccrueDigitsAndPlusSign(string $nextChar, bool $rememberPosition): string
     {
-        if ($nextChar === PhoneNumberUtil::PLUS_SIGN) {
-            $normalizedChar = $nextChar;
-            $this->accruedInputWithoutFormatting .= $nextChar;
+        if (mb_strpos(PhoneNumberUtil::PLUS_CHARS, $nextChar) !== false) {
+            // A full-width plus sign is normalized like full-width digits are.
+            $normalizedChar = PhoneNumberUtil::PLUS_SIGN;
+            $this->accruedInputWithoutFormatting .= $normalizedChar;
         } else {
             $normalizedChar = PhoneNumberUtil::normalizeDigits($nextChar, false);
             $this->accruedInputWithoutFormatting .= $normalizedChar;

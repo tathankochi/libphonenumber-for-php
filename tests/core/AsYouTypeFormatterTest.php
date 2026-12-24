@@ -1247,4 +1247,26 @@ class AsYouTypeFormatterTest extends TestCase
         self::assertSame('123049201234567890', $formatter->inputDigit('0'));
         self::assertSame(14, $formatter->getRememberedPosition());
     }
+
+    public function testFullWidthPlusSign(): void
+    {
+        $examples = ['+442087389353' => '+44 20 8738 9353', '+16502530000' => '+1 650 253 0000', '+390236618300' => '+39 02 3661 8300'];
+
+        foreach ($examples as $number => $formattedNumber) {
+            $asciiFormatter = $this->phoneUtil->getAsYouTypeFormatter(RegionCode::ZZ);
+            $formatter = $this->phoneUtil->getAsYouTypeFormatter(RegionCode::ZZ);
+
+            $asciiFormatter->inputDigit('+');
+            self::assertSame('＋', $formatter->inputDigit('＋'));
+
+            foreach (str_split(substr($number, 1)) as $digit) {
+                $output = $formatter->inputDigit($digit);
+
+                // Input that is too short to be formatted is returned as it was entered.
+                self::assertSame($asciiFormatter->inputDigit($digit), str_replace('＋', '+', $output));
+            }
+
+            self::assertSame($formattedNumber, $output);
+        }
+    }
 }
